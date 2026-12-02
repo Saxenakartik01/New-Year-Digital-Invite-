@@ -12,6 +12,7 @@ interface IntroPageProps {
   vw: number;
   vh: number;
   onStartMusic?: () => void;
+  onExiting?: () => void;
   onEnter: () => void;
   onOpenRsvp?: () => void;
 }
@@ -30,7 +31,7 @@ const BACKDROP_DOT_STARS = (() => {
   }));
 })();
 
-export function IntroPage({ vw, vh, onStartMusic, onEnter, onOpenRsvp }: IntroPageProps) {
+export function IntroPage({ vw, vh, onStartMusic, onExiting, onEnter, onOpenRsvp }: IntroPageProps) {
   const [phase, setPhase] = useState<IntroPhase>('idle');
   const timersRef = useRef<number[]>([]);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -53,21 +54,35 @@ export function IntroPage({ vw, vh, onStartMusic, onEnter, onOpenRsvp }: IntroPa
     setPhase('midnight');
     // 2. Smoothly fade out watch & all text, then launch slow straight sky shot
     timersRef.current.push(window.setTimeout(() => setPhase('skyshot'), 750));
-    // 3. Smoothly fade out intro overlay after the sky-shot blast settles
-    timersRef.current.push(window.setTimeout(() => setPhase('exiting'), 5400));
-    // 4. Reveal Invite hero page right as exit transition finishes
-    timersRef.current.push(window.setTimeout(onEnter, 6150));
-  }, [phase, onStartMusic, onEnter]);
+    // 3. Cross-dissolve intro out & hero page in after the sky-shot blast settles
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setPhase('exiting');
+        onExiting?.();
+      }, 5300),
+    );
+    // 4. Unmount intro overlay cleanly once the 1.05s cross-dissolve finishes
+    timersRef.current.push(window.setTimeout(onEnter, 6350));
+  }, [phase, onStartMusic, onExiting, onEnter]);
 
   const handleSkip = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
+      if (phase === 'exiting') return;
       for (const id of timersRef.current) window.clearTimeout(id);
       timersRef.current = [];
       onStartMusic?.();
-      onEnter();
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        onExiting?.();
+        onEnter();
+        return;
+      }
+      setPhase('exiting');
+      onExiting?.();
+      timersRef.current.push(window.setTimeout(onEnter, 950));
     },
-    [onStartMusic, onEnter],
+    [phase, onStartMusic, onExiting, onEnter],
   );
 
   useEffect(() => {

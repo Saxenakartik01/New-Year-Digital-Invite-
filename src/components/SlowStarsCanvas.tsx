@@ -103,6 +103,50 @@ export function SlowStarsCanvas({
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // 1 highlighted slow-motion shooting star gliding diagonally across the upper sky
+      const cycleDur = 7.2;
+      const glideDur = 3.6;
+      const cycleT = advance ? t % cycleDur : 1.5;
+      if (cycleT < glideDur) {
+        const p = cycleT / glideDur;
+        // Smooth ease-in-out slow motion glide
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const sx = width * (0.88 - 0.74 * ease);
+        const sy = height * (0.08 + 0.28 * ease);
+        const tailLen = compact ? 38 : 76;
+        const dx = -0.74 * width;
+        const dy = 0.28 * height;
+        const dist = Math.hypot(dx, dy) || 1;
+        const tx = sx - (dx / dist) * tailLen;
+        const ty = sy - (dy / dist) * tailLen;
+
+        // Smooth fade in and fade out at start/end of glide
+        const env = p < 0.18 ? p / 0.18 : p > 0.78 ? (1 - p) / 0.22 : 1;
+        const tailGrad = ctx.createLinearGradient(tx, ty, sx, sy);
+        tailGrad.addColorStop(0, 'rgba(243, 217, 149, 0)');
+        tailGrad.addColorStop(0.55, `rgba(251, 233, 183, ${(env * 0.45).toFixed(3)})`);
+        tailGrad.addColorStop(1, `rgba(255, 252, 240, ${(env * 0.95).toFixed(3)})`);
+
+        ctx.strokeStyle = tailGrad;
+        ctx.lineWidth = compact ? 1.4 : 2.1;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+
+        // Warm outer halo + bright core on the shooting star head
+        const haloR = compact ? 6 : 10;
+        const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
+        halo.addColorStop(0, `rgba(255, 255, 248, ${(env * 0.95).toFixed(3)})`);
+        halo.addColorStop(0.35, `rgba(255, 232, 165, ${(env * 0.55).toFixed(3)})`);
+        halo.addColorStop(1, 'rgba(243, 217, 149, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+      }
     };
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

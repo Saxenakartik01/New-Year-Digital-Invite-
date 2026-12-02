@@ -12,6 +12,7 @@ import { useViewport } from './lib/useViewport';
 export default function App() {
   const { w, h } = useViewport();
   const [entered, setEntered] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(false);
   const [view, setView] = useState<'showcase' | 'storyboard'>('showcase');
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
@@ -39,6 +40,7 @@ export default function App() {
   const openRsvpFromIntro = useCallback(() => {
     startMusic();
     setActiveIndex(2);
+    setHeroVisible(true);
     setEntered(true);
   }, [startMusic]);
 
@@ -82,7 +84,11 @@ export default function App() {
 
   return (
     <RsvpProvider>
-      <div aria-hidden={!entered} inert={!entered || undefined}>
+      <div
+        className={`hero-stage${heroVisible || entered ? ' is-visible' : ''}`}
+        aria-hidden={!entered}
+        inert={!entered || undefined}
+      >
         {view === 'showcase' ? (
           <MobileShowcase
             vw={w}
@@ -110,7 +116,19 @@ export default function App() {
         )}
       </div>
 
-      {!entered && <IntroPage vw={w} vh={h} onStartMusic={startMusic} onEnter={() => setEntered(true)} onOpenRsvp={openRsvpFromIntro} />}
+      {!entered && (
+        <IntroPage
+          vw={w}
+          vh={h}
+          onStartMusic={startMusic}
+          onExiting={() => setHeroVisible(true)}
+          onEnter={() => {
+            setHeroVisible(true);
+            setEntered(true);
+          }}
+          onOpenRsvp={openRsvpFromIntro}
+        />
+      )}
 
       {entered && (
         <button

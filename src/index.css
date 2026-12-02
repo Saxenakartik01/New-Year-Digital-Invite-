@@ -795,13 +795,26 @@ body {
   background: var(--navy-950);
   will-change: opacity, transform;
   transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .intro-overlay.is-exiting {
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.035);
   pointer-events: none;
+}
+
+.hero-stage {
+  will-change: opacity, transform;
+  opacity: 0;
+  transform: scale(0.982);
+  transition:
+    opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-stage.is-visible {
+  opacity: 1;
+  transform: scale(1);
 }
 .intro-card {
   background: radial-gradient(ellipse at 50% 45%, rgba(16, 26, 70, 0.88) 0%, rgba(6, 10, 30, 0.94) 100%);
